@@ -52,7 +52,7 @@ const $ = id => document.getElementById(id);
   $('newPerson').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); commitNew('newPerson', lists.people, n => people.add(n)); } });
   function reset() {
     $('text').value = ''; $('date').value = ''; $('time').value = ''; syncDay(); project = ''; rubro = ''; people = new Set(); prio = false; $('shop').value = '';
-    $('prio').classList.remove('on'); $('msg').textContent = ''; $('msg').className = 'msg';
+    $('prio').classList.remove('on'); $('dToday').classList.remove('on'); $('dTomorrow').classList.remove('on'); $('msg').textContent = ''; $('msg').className = 'msg';
     $('newProject').style.display = 'none'; $('newRubro').style.display = 'none'; $('newPerson').style.display = 'none';
   }
   async function submit() {
