@@ -51,7 +51,7 @@ const $ = id => document.getElementById(id);
   $('newRubro').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); commitNew('newRubro', lists.rubros, n => { rubro = n; }); } });
   $('newPerson').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); commitNew('newPerson', lists.people, n => people.add(n)); } });
   function reset() {
-    $('text').value = ''; $('date').value = ''; $('time').value = ''; project = ''; rubro = ''; people = new Set(); prio = false; $('shop').value = '';
+    $('text').value = ''; $('date').value = ''; $('time').value = ''; syncDay(); project = ''; rubro = ''; people = new Set(); prio = false; $('shop').value = '';
     $('prio').classList.remove('on'); $('msg').textContent = ''; $('msg').className = 'msg';
     $('newProject').style.display = 'none'; $('newRubro').style.display = 'none'; $('newPerson').style.display = 'none';
   }
@@ -67,6 +67,16 @@ const $ = id => document.getElementById(id);
     $('msg').className = 'msg ok'; $('msg').textContent = '✓ Añadida';
     setTimeout(() => { reset(); window.api.hide(); load(); }, 500);
   }
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const setDay = n => { const d = new Date(); d.setDate(d.getDate() + n); const v = ymd(d); $('date').value = $('date').value === v ? '' : v; syncDay(); };
+  function syncDay() {
+    $('dToday').classList.toggle('on', $('date').value === ymd(new Date()));
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    $('dTomorrow').classList.toggle('on', $('date').value === ymd(t));
+  }
+  $('dToday').onclick = () => setDay(0);
+  $('dTomorrow').onclick = () => setDay(1);
+  $('date').addEventListener('input', syncDay);
   $('go').onclick = submit;
   $('prio').onclick = () => { prio = !prio; $('prio').classList.toggle('on', prio); };
   $('web').onclick = () => window.api.openWeb();
