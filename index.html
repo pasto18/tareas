@@ -955,7 +955,7 @@
     unsubLists = onSnapshot(listsRef, (snap) => {
       if (!snap.exists()) { setDoc(listsRef, { projects: DEFAULT_PROJECTS, people: DEFAULT_PEOPLE, rubros: DEFAULT_RUBROS }).catch(console.error); return; }
       const data = snap.data();
-      if (Array.isArray(data.projects)) PROJECTS = data.projects;
+      if (Array.isArray(data.projects) && data.projects.length) PROJECTS = data.projects;
       if (Array.isArray(data.people)) NAMES = data.people;
       if (Array.isArray(data.rubros)) RUBROS = data.rubros;
       else setDoc(listsRef, { rubros: RUBROS }, { merge: true }).catch(console.error);

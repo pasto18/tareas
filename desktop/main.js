@@ -68,10 +68,23 @@ ipcMain.handle('get-lists', async () => {
   try {
     const snap = await db.doc(`${await base()}/settings/lists`).get();
     const d = snap.exists ? snap.data() : {};
+    // Si la lista guardada quedó vacía o incompleta, se recuperan los proyectos/rubros que ya usan las tareas.
+    const used = { project: [], rubro: [] };
+    try {
+      (await db.collection(`${await base()}/tasks`).select('project', 'rubro').get()).forEach(t => {
+        const v = t.data();
+        if (v.project && !used.project.includes(v.project)) used.project.push(v.project);
+        if (v.rubro && !used.rubro.includes(v.rubro)) used.rubro.push(v.rubro);
+      });
+    } catch (e) {}
+    const merge = (saved, fallback, extra) => {
+      const base = Array.isArray(saved) && saved.length ? saved : fallback;
+      return [...base, ...extra.filter(x => !base.includes(x))];
+    };
     return {
-      projects: Array.isArray(d.projects) ? d.projects : DEFAULT_PROJECTS,
+      projects: merge(d.projects, DEFAULT_PROJECTS, used.project),
       people: Array.isArray(d.people) ? d.people : DEFAULT_PEOPLE,
-      rubros: Array.isArray(d.rubros) ? d.rubros : DEFAULT_RUBROS,
+      rubros: merge(d.rubros, DEFAULT_RUBROS, used.rubro),
     };
   } catch (e) { return { error: 'No se pudo leer Firestore: ' + e.message }; }
 });
