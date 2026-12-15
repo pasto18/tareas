@@ -790,7 +790,17 @@
     list.sort((a, b) => a.order - b.order);
     tasks = list;
     autoPlanDue();
+    if (addMissingProjects()) renderFilterOptions();
     render();
+  }
+  // Proyectos usados por tareas que no estén en la lista guardada (se muestran en el selector igualmente).
+  function addMissingProjects() {
+    let added = false;
+    tasks.forEach(t => {
+      const p = (t.project || '').trim();
+      if (p && !PROJECTS.some(x => x.toLowerCase() === p.toLowerCase())) { PROJECTS.push(p); added = true; }
+    });
+    return added;
   }
   // Tarea con fecha: al llegar el día (o si ya pasó) entra sola al plan de hoy y se queda hasta que se marque hecha.
   // dueAddedFor evita volver a meterla si la quitas del plan a mano.
@@ -959,6 +969,7 @@
       if (Array.isArray(data.people)) NAMES = data.people;
       if (Array.isArray(data.rubros)) RUBROS = data.rubros;
       else setDoc(listsRef, { rubros: RUBROS }, { merge: true }).catch(console.error);
+      addMissingProjects();
       renderFilterOptions();
       render();
     }, (err) => console.error('Firestore:', err));
